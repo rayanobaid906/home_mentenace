@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
 import 'package:home_maintenance/app_colors.dart';
 import 'package:home_maintenance/home_page.dart';
+import 'package:home_maintenance/login_page.dart';
+import 'package:home_maintenance/providers/auth_provider.dart';
 import 'package:home_maintenance/to_be_provider.dart';
 import 'package:home_maintenance/order_situation.dart';
+import 'package:provider/provider.dart';
 // import 'package:google_nav_bar/google_nav_bar.dart';
 // import 'package:persistent_bottom_nav_bar_v2/persistent_bottom_nav_bar_v2.dart';
 
@@ -168,8 +172,6 @@ class _MainPageState extends State<MainPage> {
                     ), // تحديد مضيء خفيف
                   ),
                   child: ListTile(
-                    
-                    
                     leading: const Icon(
                       Icons.build_circle_rounded,
                       color: AppColors.primary,
@@ -195,12 +197,12 @@ class _MainPageState extends State<MainPage> {
                       color: AppColors.primary,
                       size: 14,
                     ),
-                   onTap: () => Navigator.push(
+                    onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(builder: (context) => ToBeProvider()),
+                    ),
                   ),
                 ),
-              ),
               ),
               // --------------------------------------------------------
               // سبيس أو مساحة فارغة سحرية (Spacer) تدفع أي كود تحتها إلى قاع الشاشة فوراً
@@ -237,9 +239,21 @@ class _MainPageState extends State<MainPage> {
                         fontSize: 15,
                       ),
                     ),
-                    onTap: () {
-                      Navigator.pop(context);
-                      print("تم الضغط على تسجيل الخروج");
+                    onTap: () async {
+                      Navigator.pop(context); // close drawer
+
+                      final authProvider = Provider.of<AuthProvider>(
+                        context,
+                        listen: false,
+                      );
+
+                      await authProvider.logout();
+
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (_) => LoginPage()),
+                        (route) => false,
+                      );
                     },
                   ),
                 ),

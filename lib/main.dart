@@ -3,11 +3,18 @@ import 'package:provider/provider.dart';
 import 'package:home_maintenance/login_page.dart';
 
 import 'providers/auth_provider.dart';
+import 'package:hive/hive.dart';
 import 'package:home_maintenance/splash_page.dart';
 import 'package:home_maintenance/otp_page.dart';
 import 'package:home_maintenance/sign_up.dart';
 import 'package:home_maintenance/home_page.dart';
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+Hive.init('.');
+
+
+  await Hive.openBox('authBox');
+
   runApp(
     MultiProvider(
       providers: [

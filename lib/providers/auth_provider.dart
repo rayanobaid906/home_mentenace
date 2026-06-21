@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
 // import 'hoe/services/api_service.dart';
 import 'package:home_maintenance/services/api_services.dart';
+import 'package:home_maintenance/services/token_services.dart';
 
 class AuthProvider extends ChangeNotifier {
 
@@ -17,6 +19,8 @@ Future<bool> login(String email, String password) async {
     final response = await apiService.login(email, password);
 
     print(response.data);
+    await TokenService.saveToken(response.data['accessToken']);
+await TokenService.saveRefreshToken(response.data['refreshToken']);
 
     return true;
 
@@ -105,5 +109,19 @@ print(e.toString());
     isLoading = false;
     notifyListeners();
   }
+}
+Future<void> logout() async {
+  try {
+    // 1. call backend logout (optional)
+    await apiService.logout();
+  } catch (e) {
+    print("LOGOUT API ERROR: $e");
+  }
+
+  // 2. clear local storage (Hive)
+  final box = Hive.box('authBox');
+  await box.clear();
+
+  notifyListeners();
 }
 }
